@@ -24,6 +24,65 @@ Head is the title of each text box, new one created with each new text box
 
 
 
+function EditTitle ({name1, onChange,}: {name1: string; onChange: (name1: string) => void;}) {
+
+/*
+Editing features are  a boolean, whether they are editing the name or not, shows false so you need ot click on button first 
+draft features use the name that is saved in home  
+*/
+
+const [editing, setEditing] = useState(false);
+const [draft, setDraft] = useState(name1);
+
+/*
+trims the draft before saving so ther is no whitespace, auto saves when editing is escaped 
+*/
+
+function save(){
+  onChange(draft.trim());
+  setEditing(false);
+}
+
+
+/*
+It automatically focuses, pulls from draft and displays your name here 
+e.target.value stores new text as draft
+onBlur automatilly saves when focus is lost 
+onKeyDown makes a new event where if enter is pressed it saves, and if escape is pressed editing stops 
+*/
+
+if (editing) {
+  return (
+  <input 
+    autoFocus
+    value={draft}
+    placeholder='your title here'
+    onChange={(e)=> setDraft(e.target.value)}
+    onBlur={save}
+    onKeyDown={(e) => {if (e.key === 'Enter') save(); if(e.key === 'Escape') setEditing(false);}}
+    />
+  );
+}
+
+/*
+Once you click on button, and editing is set to true
+when clicked, the editing is flipped to true 
+the saved name is copied back to draft to be edited, name and draft are always same value 
+the entered name, or 'your name here is showed in the button'
+*/
+
+return (
+  <button
+    className= 'name-button'
+    onClick={() => {setDraft(name1); setEditing(true);}}
+  >
+
+  {name1 || 'your title here'}
+
+  </button>
+)
+}
+
 function Head() {
     return (
     <div className= 'title'>
@@ -33,9 +92,20 @@ function Head() {
       onInput={handleInput}
     />
     </h3>
+    <div className="check-group">
+      <label className="check">
+        <input type="checkbox" />
+        Working
+      </label>
+      <label className="check">
+        <input type="checkbox" />
+        Finished
+      </label>
+    </div>
     </div>
     );
   }
+
 
 /*
 Textbox is set very similar to the head function, no auto zero margin so it is justified left
@@ -66,7 +136,7 @@ function Entry() {
       <Head />
       <Textbox />   
     </div>
-     </>
+    </>
   );
 }
 
@@ -136,8 +206,8 @@ return (
 
 export default function Home() { 
   const [boxes, setBoxes] = useState([0]);
+  const [title, setTitle] = useState('');
   const [name, setName] = useState('');
-  
 
 /*
 addBox adds a new entry 
@@ -174,13 +244,15 @@ the ending [] makes sure only one listener is attached for each render
   return (
     <main>
       <div className='top'>
-      <h1>notes</h1>
+      <h1>
+      <EditTitle name1={title} onChange={setTitle} />
+      </h1>
       <h2>
         welcome, <EditName name={name} onChange={setName} />
       </h2>
       </div>
       <button className= 'entry-button' onClick={addBox}>
-        add entry
+      +
       </button>
 
       <div className='entry-func'>
