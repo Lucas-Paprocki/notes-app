@@ -1,12 +1,62 @@
 'use client';
 
-import { utimes } from 'fs';
+
+
 /*
 use state is used for the array of boxes 
 */
 
 import { useState, useEffect } from 'react';
 
+type EntryData = {
+  id: number;
+  title: string;
+  body: string;
+  working: boolean;
+  finished: boolean;
+};
+
+function saveAsMarkdown(content: string, filename = 'note.md') {
+  const safe = filename.trim().replace(/[\\/:*?"<>|]/g, '_') || 'note';
+  const name = safe.endsWith('.md') ? safe : `${safe}.md`;
+
+  const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  URL.revokeObjectURL(url);
+}
+
+function toMarkdown(pageTitle: string, name: string, entries: EntryData[]) {
+  const parts: string[] = [];
+
+  parts.push(`# ${pageTitle || 'Untitled'}`);
+  if (name) parts.push(`*by ${name}*`);
+
+  for (const e of entries) {
+    const status = [e.working && 'Working', e.finished && 'Finished']
+      .filter(Boolean)
+      .join(', ');
+
+    parts.push(
+      [
+        `## ${e.title || 'Untitled entry'}`,
+        status ? `**Status:** ${status}` : '',
+        e.body,
+      ]
+        .filter(Boolean)
+        .join('\n\n')
+    );
+  }
+
+  return parts.join('\n\n') + '\n';
+}
 
 /*
 handle imput function makes possibility of text box expanding instead of scrolling
@@ -83,60 +133,60 @@ return (
 )
 }
 
-function Head() {
-    return (
-    <div className= 'title'>
-    <h3 >
-    <textarea
-      placeholder='insert title'
-      onInput={handleInput}
-    />
-    </h3>
-    <div className="check-group">
-      <label className="check">
-        <input type="checkbox" />
-        Working
-      </label>
-      <label className="check">
-        <input type="checkbox" />
-        Finished
-      </label>
-    </div>
-    </div>
-    );
-  }
+type Patch = Partial<Omit<EntryData, 'id'>>;
 
-
-/*
-Textbox is set very similar to the head function, no auto zero margin so it is justified left
-*/
-
-function Textbox() {
+function Head({ entry, onChange }: { entry: EntryData; onChange: (p: Patch) => void }) {
   return (
-    <div className='textblock'>
-    <textarea
-      onInput={handleInput}
-      placeholder="Write away!"
-    />
+    <div className="title">
+      <h3>
+        <textarea
+          placeholder="insert title"
+          value={entry.title}
+          onChange={(e) => onChange({ title: e.target.value })}
+          onInput={handleInput}
+        />
+      </h3>
+      <div className="check-group">
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={entry.working}
+            onChange={(e) => onChange({ working: e.target.checked })}
+          />
+          Working
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={entry.finished}
+            onChange={(e) => onChange({ finished: e.target.checked })}
+          />
+          Finished
+        </label>
+      </div>
     </div>
   );
 }
 
-/*
-determines order of head and textbox functions,
-used later to map out nre entries 
-*/
-
-
-
-function Entry() {
+function Textbox({ entry, onChange }: { entry: EntryData; onChange: (p: Patch) => void }) {
   return (
-    <>
-    <div className='full-entry'>
-      <Head />
-      <Textbox />   
+    <div className="textblock">
+      <textarea
+        placeholder="Write away!"
+        value={entry.body}
+        onChange={(e) => onChange({ body: e.target.value })}
+        onInput={handleInput}
+      />
     </div>
-    </>
+  );
+}
+
+function Entry({ entry, onChange }: { entry: EntryData; onChange: (p: Patch) => void }) {
+  return (
+    <div className="full-entry">
+      <Head entry={entry} onChange={onChange} />
+      <Textbox entry={entry} onChange={onChange} />
+    </div>
   );
 }
 
@@ -204,30 +254,27 @@ return (
 )
 }
 
-export default function Home() { 
-  const [boxes, setBoxes] = useState([0]);
+export default function Home() {
+  const [entries, setEntries] = useState<EntryData[]>([
+    { id: 0, title: '', body: '', working: false, finished: false },
+  ]);
   const [title, setTitle] = useState('');
   const [name, setName] = useState('');
 
-/*
-addBox adds a new entry 
-*/
-
-
   function addBox() {
-    setBoxes((prev) => [...prev, prev.length]);
+    setEntries((prev) => [
+      ...prev,
+      { id: Date.now(), title: '', body: '', working: false, finished: false },
+    ]);
   }
 
-/*
-useEffect is the import that sets up the listener 
-handleKeyDown runs the keyboard event that combines ctrl and a
-prevent default tells the broswer NO if I already have a keybind for ctrl a
-addBox adds the box 
-window is the browser, addEventListener combines the keydown function from earlier with the actual keys being pressed
-The opposite is then returned, so things dont pile up 
-the ending [] makes sure only one listener is attached for each render 
-*/
+  function updateEntry(id: number, patch: Patch) {
+    setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+  }
 
+  function handleSave() {
+  saveAsMarkdown(toMarkdown(title, name, entries), title || 'note');
+  }
 
     useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -236,33 +283,46 @@ the ending [] makes sure only one listener is attached for each render
         addBox();
       }
     }
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        handleSave();
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [title, name, entries]);
+
   return (
     <main>
-      <div className='top'>
-      <h1>
-      <EditTitle name1={title} onChange={setTitle} />
-      </h1>
-      <h2>
-        welcome, <EditName name={name} onChange={setName} />
-      </h2>
+      <div className="top">
+        <h1>
+          <EditTitle name1={title} onChange={setTitle} />
+        </h1>
+        <h2>
+          welcome, <EditName name={name} onChange={setName} />
+        </h2>
       </div>
-      <button className= 'entry-button' onClick={addBox}>
-      +
-      </button>
-
-      <div className='entry-func'>
-      {
-     boxes.map((id) => (
-        <Entry key={id} />
-      ))}
-    </div>
+      <div className="button-stack">
+        <button className="markdown" onClick={handleSave}>
+          Save
+        </button>
+        <button className="entry-button" onClick={addBox}>+</button>
+      </div>
+      <div className="entry-func">
+        {entries.map((entry) => (
+          <Entry
+            key={entry.id}
+            entry={entry}
+            onChange={(patch) => updateEntry(entry.id, patch)}
+          />
+        ))}
+      </div>
     </main>
-    
   );
 }
-
