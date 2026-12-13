@@ -1,8 +1,18 @@
 I was never really much of a fan of the apple notes app. When I think of quickly taking notes physically, I think of writing on a post it note and slapping it on your desk. I tried to simulate that best I can digitally. 
 
+What the user inputs in 'your title here' corresponds with the name of the .md file when saved
+ 
+Each note has a title, as well as check boxes for working and finished, with a description below.   
+
+The thought process behind savable .md feature is ease of transfer into Obsidian. Below is the .md when opened in Obsidian 
+
 ctrl + a for new note 
 
-more binds and features on the way 
+ctrl + s to save as markdown
+
+demo:
+
+
 
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
