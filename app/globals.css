@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -19,7 +21,7 @@
   }
 }
 
-.top{
+.top{ 
   font-size: 36px;
 }
 
@@ -30,7 +32,6 @@
 
 .title textarea {
   text-align: center;
-  border: 1px solid #ffffff;
   overflow: hidden;
   resize: none;
 }
@@ -53,17 +54,36 @@
   outline: none;
 }
 
+.check-group {
+  display: flex;
+  flex-direction: column;   /* stack vertically */
+  gap: 12px;                /* space between rows */
+  align-items: flex-start;  /* keep labels left-aligned, not stretched */
+}
+
+.check:hover {
+  color: red;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+
 
 .textblock {
    display: flex;
-    margin-top: 24px;
-    border: 1px solid #ffffff;
-    border-radius: 12px;
-    padding: 12px;
-    overflow: hidden; 
-    resize: none;
-    height: 100%;
-    box-sizing: border-box;
+  margin-top: 0px;
+  border-radius: 12px;
+  padding: 6px;
+  overflow: hidden; 
+  resize: none;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 .entry-func {
@@ -79,11 +99,23 @@
   display: flex;
   flex-direction: column;
   width: 320px;
+  border: 1px solid #ffffff;
+  padding: 24px;
+
+}
+
+.markdown {
+  cursor: pointer;
+}
+
+.markdown:hover{
+  color: red;
 }
 
 
 .textblock textarea {
   width: 100%;
+  margin-top: 24px;
 }
 
 .textblock textarea:focus {
@@ -91,29 +123,44 @@
 }
 
 
-
-
 .entry-button {
-border: 1px solid #fff;
-border-radius: 12px;
-padding: 6px;
-margin: 36px;
-justify-content: center;
+font-size: 36px;
+}
+
+.button-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* keeps buttons from stretching full width */
+  gap: 5px;
+  align-items: center;
+  margin-top: 20px;
+  margin-bottom: 20px;
 }
 
 .entry-button:hover {
-border: 1px solid #fff;
+color: #be1717;
+cursor: pointer;
 }
 
-.entry-button:active {
-background-color: #fff;
+.markdown:hover{
+color: #be1717;
+cursor: pointer;
+}
+
+.markdown {
+font-size: 24px;
+margin-top: 36px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Times New Roman', Times, serif;
+  font-family: 'JetBrains Mono', monospace;
   letter-spacing: 25%;
   text-align: center;
   line-height: 2;
+}
+
+input[type="checkbox"] {
+  accent-color: #e63946;
 }
