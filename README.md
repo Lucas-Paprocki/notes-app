@@ -8,14 +8,12 @@ Each note has a title, as well as check boxes for working and finished, with a d
 
 The thought process behind savable .md feature is ease of transfer into Obsidian. Below is the .md when opened in Obsidian 
 
+![image alt](https://github.com/Lucas-Paprocki/notes-app/blob/e17fcbacc27e05fc3d03466c20863f54cf5c5e6f/ob.png)
+
+
 ctrl + a for new note 
 
 ctrl + s to save as markdown
-
-demo:
-
-
-
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
