@@ -1,5 +1,7 @@
 I was never really much of a fan of the apple notes app. When I think of quickly taking notes physically, I think of writing on a post it note and slapping it on your desk. I tried to simulate that best I can digitally. 
 
+![image alt](https://github.com/Lucas-Paprocki/notes-app/blob/a45b2700ab2f386c170609d4c72ed366fe46eabb/note.png)
+
 What the user inputs in 'your title here' corresponds with the name of the .md file when saved
  
 Each note has a title, as well as check boxes for working and finished, with a description below.   
